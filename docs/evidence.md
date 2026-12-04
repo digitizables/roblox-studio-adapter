@@ -39,7 +39,7 @@ record = evidence_record(
 
 The record stores a console excerpt, at most 10 error lines, and at most 10 warning lines. Each of those lines is clipped at 500 characters. The excerpt is clipped at 4000 characters, keeping the head and the tail. Counts still report the full delta. The full text remains on `report.console.text` until the process drops it.
 
-`console.reset` is true when the pre-play snapshot was not found in the later log, and no tail of that snapshot is still there either. The checks then ran against that whole later log. A caller that needs an isolated delta should treat an Output verdict as weaker. PROVE, an optional consumer of these records, writes `inconclusive` for those Output checks. A probe-only result still stands, because the probe ran in the play copy.
+`console.reset` is true when the pre-play snapshot was not found in the later log, and no tail of that snapshot is still there either. The checks then ran against that whole later log. A caller that needs an isolated delta should treat an Output verdict as weaker. A probe-only result still stands, because the probe ran in the play copy.
 
 ## Video
 

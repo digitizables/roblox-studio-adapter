@@ -283,7 +283,7 @@ TOOLS: list[Tool] = [
          "Call first; it explains how to enable Studio's MCP server if nothing is connected.",
          _obj({}), _status, read_only=True),
     Tool("tree", "Shallow page of the instance tree under a path such as 'Workspace' or "
-         "'ReplicatedStorage.JetpackMania' (no 'game.' prefix). Read-only.",
+         "'ReplicatedStorage.Shared' (no 'game.' prefix). Read-only.",
          _obj({"path": _STR, "depth": _INT, "keywords": _STR, "instance_type": _STR, "head_limit": _INT,
                "datamodel": _DATAMODEL}), _tree, read_only=True),
     Tool("inspect", "One instance's properties, attributes, and children. Pass 'properties' to read named "
