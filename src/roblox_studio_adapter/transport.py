@@ -122,7 +122,7 @@ class StdioTransport:
     def stderr_tail(self) -> str:
         if not self._stderr:
             return ""
-        return "stderr: " + " | ".join(self._stderr[-4])
+        return "stderr: " + " | ".join(self._stderr[-4:])
 
     def _next_id(self) -> int:
         with self._lock:

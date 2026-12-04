@@ -276,6 +276,52 @@ def parse_job(text: str) -> JobStatus:
     return JobStatus(status=status or "Unknown", job_id=job_id, raw_text=text)
 
 
+# A scrolled Output window keeps a tail of the snapshot. Fewer shared lines
+# than this is not enough to tell a scroll from a cleared log.
+_ANCHOR_MIN_LINES = 4
+_ANCHOR_MAX_LINES = 80
+
+
+def _first_line_span(lines: list[str], tail: list[str]) -> int | None:
+    size = len(tail)
+    for index in range(len(lines) - size + 1):
+        if lines[index : index + size] == tail:
+            return index
+    return None
+
+
+def _offset_after_lines(text: str, line_count: int) -> int:
+    offset = 0
+    seen = 0
+    while seen < line_count:
+        newline = text.find("\n", offset)
+        if newline < 0:
+            return len(text)
+        offset = newline + 1
+        seen += 1
+    return offset
+
+
+def _scrolled_anchor(previous: str, current: str) -> int | None:
+    """Character index in ``current`` just after the retained snapshot tail.
+
+    Studio drops old Output lines. The full snapshot is then neither a prefix
+    nor a substring. The longest tail that is still present is the boundary.
+    A repeated tail uses its first copy, so lines after that copy stay in the delta.
+    """
+    prev_lines = previous.splitlines()
+    curr_lines = current.splitlines()
+    if len(prev_lines) < _ANCHOR_MIN_LINES or len(curr_lines) < _ANCHOR_MIN_LINES:
+        return None
+    upper = min(len(prev_lines), len(curr_lines), _ANCHOR_MAX_LINES)
+    for size in range(upper, _ANCHOR_MIN_LINES - 1, -1):
+        start = _first_line_span(curr_lines, prev_lines[-size:])
+        if start is None:
+            continue
+        return _offset_after_lines(current, start + size)
+    return None
+
+
 def console_delta(previous: str, current: str) -> ConsoleDelta:
     reset = False
     if not previous:
@@ -286,8 +332,12 @@ def console_delta(previous: str, current: str) -> ConsoleDelta:
         index = current.rfind(previous)
         text = current[index + len(previous) :].lstrip("\r\n")
     else:
-        text = current
-        reset = True
+        anchor = _scrolled_anchor(previous, current)
+        if anchor is None:
+            text = current
+            reset = True
+        else:
+            text = current[anchor:].lstrip("\r\n")
     errors: list[str] = []
     warnings: list[str] = []
     capturing = False

@@ -64,6 +64,14 @@ The coding-harness guide uses Script Sync for `.luau` files and MCP for everythi
 - Positive response bodies for `script_read`, `screen_capture`, and `save_place` were not captured live. If a future Studio changes those strings, the raw text is still on the result. Update the parser from that text.
 - Play-mode `get_studio_state` wording was inferred from the Edit bullet layout. A parse failure raises `StateParseError` and keeps `raw`.
 
+## Terrain
+
+There is no terrain tool in the MCP catalog. A heightfield goes through `execute_luau` as one `WriteVoxelChannels` program per region of at most 4,194,304 voxels. `agent.terrain.execute` uses a 300 second timeout. If that call times out, pass a readback script. The service reads once and raises `TerrainWriteUnconfirmed`. It does not send the write again. `FillBlock` and `ReplaceMaterial` cannot express a heightfield.
+
+`readfile` is nil inside `execute_luau` on this Studio build. The column payload rides in the script source. A 4 MB source was accepted. Buffer write methods such as `WriteVoxelsChannelBuffer` are not in this build. `WriteVoxelChannels` is.
+
+A short stderr log used to raise `IndexError` inside the timeout message. The tail now joins the last four lines, or fewer when the log is short.
+
 ## Best practices
 
 - Prefer `overview` and a depth-2 tree over a full dump.

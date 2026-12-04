@@ -28,7 +28,15 @@ class AdapterPort:
             self.agent.playtest.stop()
 
     def execute(self, code: str) -> dict[str, Any]:
-        payload = self.agent.luau.run_json(code, datamodel="Edit", allow_unyielding=True)
+        # A channel write builds its tables on the main thread and yields as it goes.
+        # The catalog default of 180s is shorter than a large region.
+        timeout = 300.0 if "WriteVoxelChannels" in code else None
+        payload = self.agent.luau.run_json(
+            code,
+            datamodel="Edit",
+            allow_unyielding=True,
+            timeout=timeout,
+        )
         if isinstance(payload, str):
             raise RuntimeError(f"Studio returned text instead of JSON: {payload[:300]}")
         if not isinstance(payload, dict):

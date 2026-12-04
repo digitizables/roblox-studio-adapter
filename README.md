@@ -240,7 +240,7 @@ tests/               framing, parsers, session policy, plugin host
 
 ## Related
 
-[PROVE](https://github.com/digitizables/PROVE) stores goals, intents, and these evidence records. This package remains the Studio tool layer.
+[PROVE](https://github.com/digitizables/PROVE) can store goals, intents, and these evidence records. It is optional: this package does not import or require it, and the evidence records are plain JSON any tool can read.
 
 ## License
 

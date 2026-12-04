@@ -124,3 +124,15 @@ class UnyieldingLuau(StudioError):
 
 class TimeoutError(StudioError):
     """A call or a polled job exceeded its deadline."""
+
+
+class TerrainWriteUnconfirmed(TimeoutError):
+    """A terrain write timed out. The place may already contain the edit.
+
+    ``readback`` is whatever the follow-up read returned, when one was provided.
+    Do not send the write again until that read has been checked.
+    """
+
+    def __init__(self, message: str, readback: object = None) -> None:
+        super().__init__(message)
+        self.readback = readback

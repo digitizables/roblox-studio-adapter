@@ -17,6 +17,7 @@ from roblox_studio_adapter.services.luau import LuauService
 from roblox_studio_adapter.services.playtest import PlaytestService
 from roblox_studio_adapter.services.scripts import ScriptService
 from roblox_studio_adapter.services.skills import SkillService
+from roblox_studio_adapter.services.terrain import TerrainService
 from roblox_studio_adapter.session import Session
 from roblox_studio_adapter.workflows import Loop
 
@@ -41,6 +42,7 @@ class RobloxStudio:
         self.cloud = CloudService(session)
         self.skills = SkillService(session)
         self.input = InputService(session)
+        self.terrain = TerrainService(session)
         self.loop = Loop(self)
 
     @classmethod

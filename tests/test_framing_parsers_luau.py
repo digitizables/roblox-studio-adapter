@@ -105,6 +105,35 @@ class ParserTests(unittest.TestCase):
         self.assertFalse(delta.reset)
         self.assertTrue(any("Stack Begin" in item for item in delta.errors))
 
+    def test_scrolled_console_keeps_the_tail_as_the_boundary(self) -> None:
+        previous = "one\ntwo\nthree\nfour\nfive\n"
+        current = "two\nthree\nfour\nfive\nsix from this run\n"
+        delta = console_delta(previous, current)
+        self.assertFalse(delta.reset)
+        self.assertEqual(delta.text, "six from this run\n")
+
+    def test_repeated_tail_keeps_the_error_after_the_first_copy(self) -> None:
+        poll = "[MoonMcpBridge] polling http://127.0.0.1:8765/poll"
+        previous = "\n".join([poll] * 6) + "\n"
+        current = "\n".join([poll] * 4 + ["ServerScriptService.Hello:1: boom", poll, poll, poll, poll]) + "\n"
+        delta = console_delta(previous, current)
+        self.assertFalse(delta.reset)
+        self.assertIn("boom", delta.text)
+        self.assertTrue(any("boom" in item for item in delta.errors))
+
+    def test_short_overlap_still_resets(self) -> None:
+        previous = "one\ntwo\nthree\nfour\nfive\n"
+        current = "three\nfour\nfive\nsix from this run\n"
+        delta = console_delta(previous, current)
+        self.assertTrue(delta.reset)
+
+    def test_replaced_console_still_resets(self) -> None:
+        previous = "one\ntwo\nthree\nfour\n"
+        current = "alpha\nbeta\ngamma\ndelta\n"
+        delta = console_delta(previous, current)
+        self.assertTrue(delta.reset)
+        self.assertIn("alpha", delta.text)
+
 
 class LuauTests(unittest.TestCase):
     def test_string_escape_and_enum(self) -> None:

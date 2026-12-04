@@ -21,11 +21,12 @@ class LuauService:
         *,
         datamodel: str | None = None,
         allow_unyielding: bool = False,
+        timeout: float | None = None,
     ) -> str:
         warning = yield_risk(code)
         if warning and not allow_unyielding:
             raise UnyieldingLuau(warning)
-        result = self.session.call("execute_luau", {"code": code}, datamodel=datamodel)
+        result = self.session.call("execute_luau", {"code": code}, datamodel=datamodel, timeout=timeout)
         self.session.invalidate_state()
         return result.text
 
@@ -39,8 +40,15 @@ class LuauService:
             raise ToolFailed("execute_luau", str(payload.get("error") or raw))
         return payload.get("value")
 
-    def run_json(self, code: str, *, datamodel: str | None = None, allow_unyielding: bool = False) -> Any:
-        text = self.run(code, datamodel=datamodel, allow_unyielding=allow_unyielding)
+    def run_json(
+        self,
+        code: str,
+        *,
+        datamodel: str | None = None,
+        allow_unyielding: bool = False,
+        timeout: float | None = None,
+    ) -> Any:
+        text = self.run(code, datamodel=datamodel, allow_unyielding=allow_unyielding, timeout=timeout)
         value = extract_json(text)
         if isinstance(value, str):
             try:

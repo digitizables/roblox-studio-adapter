@@ -1,7 +1,8 @@
 """JSON evidence for one playtest.
 
-``docs/evidence.schema.json`` is the field list. PROVE stores the object
-this module builds on a ``prove.evidence/1`` record, under ``studio``.
+``docs/evidence.schema.json`` is the field list. The record is plain JSON
+with no outside dependency. PROVE, if used, stores it on a
+``prove.evidence/1`` record, under ``studio``.
 The in-process value remains a ``PlaytestReport``.
 """
 
